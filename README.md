@@ -6,7 +6,7 @@ in Go as a six-phase project; this tree is the **Phase 6 (file transfer)**
 delivery.
 
 ```
-go run ./cmd/myterm --share-dir ~/term-share
+go run ./cmd/tether --share-dir ~/term-share
 # open the printed http://127.0.0.1:7314, paste the owner token, click "Files"
 ```
 
@@ -30,7 +30,7 @@ go run ./cmd/myterm --share-dir ~/term-share
 
 ## What works now
 
-- **File transfer** — point myterm at a directory with `--share-dir` and a
+- **File transfer** — point tether at a directory with `--share-dir` and a
   collapsible **Files** panel appears. The owner can upload (drag-and-drop on
   desktop, tap-to-browse on iPad), download, and delete; spectators can list and
   download only. Overwrites and deletes are confirmed in the UI; uploads are
@@ -44,7 +44,7 @@ go run ./cmd/myterm --share-dir ~/term-share
 ## Prerequisites
 
 - **Go 1.22+** — https://go.dev/dl/
-- For the public tunnel: **cloudflared** (auto-detected, or let myterm fetch it)
+- For the public tunnel: **cloudflared** (auto-detected, or let tether fetch it)
 - Internet on first page load (xterm.js comes from a CDN; the file panel itself
   is dependency-free vanilla JS)
 
@@ -63,7 +63,7 @@ CI secret scan runs on every push and pull request.
 
 ```
 go mod tidy
-go run ./cmd/myterm
+go run ./cmd/tether
 ```
 
 Open the printed `http://127.0.0.1:7314`, paste the **owner** token from the
@@ -72,7 +72,7 @@ startup banner, and you're in.
 ## Share files
 
 ```
-go run ./cmd/myterm --share-dir ~/term-share
+go run ./cmd/tether --share-dir ~/term-share
 ```
 
 A **Files** button appears top-right. From the panel you can:
@@ -104,7 +104,7 @@ upload and delete additionally require the **owner** role.
 ## Go public (reach it from your iPad anywhere)
 
 ```
-go run ./cmd/myterm --tunnel
+go run ./cmd/tether --tunnel
 ```
 
 After a few seconds you'll see a public `https://….trycloudflare.com` URL and a
@@ -113,7 +113,7 @@ terminal — you're coding on the iPad against your desktop.
 
 ### Getting cloudflared
 
-myterm looks for `cloudflared` on your PATH and common install locations:
+tether looks for `cloudflared` on your PATH and common install locations:
 
 ```
 # Windows
@@ -122,10 +122,10 @@ winget install --id Cloudflare.cloudflared
 brew install cloudflared
 ```
 
-Or let myterm fetch the official binary (cached for next time):
+Or let tether fetch the official binary (cached for next time):
 
 ```
-go run ./cmd/myterm --tunnel --install-cloudflared
+go run ./cmd/tether --tunnel --install-cloudflared
 ```
 
 Point at a specific binary with `--cloudflared /path/to/cloudflared`.
@@ -147,25 +147,25 @@ Point at a specific binary with `--cloudflared /path/to/cloudflared`.
 | `-install-cloudflared` | `false`               | Download cloudflared automatically if not found   |
 | `-qr`                  | `true`                | Print a QR code for the public URL                |
 
-Environment equivalents: `MYTERM_OWNER_TOKEN`, `MYTERM_SPECTATOR_TOKEN`.
+Environment equivalents: `tether_OWNER_TOKEN`, `tether_SPECTATOR_TOKEN`.
 Sign out anytime via `/logout`.
 
 ## Build from source
 
 ```
-make build            # native binary -> ./myterm
-make run              # go run ./cmd/myterm
+make build            # native binary -> ./tether
+make run              # go run ./cmd/tether
 ```
 
 Cross-compile (output in `dist/`); pure-Go, so no C toolchain is needed:
 
 ```
-make windows          # dist/myterm.exe        (windows/amd64)
-make linux            # dist/myterm-linux      (linux/amd64)
-make macos            # dist/myterm-macos      (darwin/arm64, Apple Silicon)
+make windows          # dist/tether.exe        (windows/amd64)
+make linux            # dist/tether-linux      (linux/amd64)
+make macos            # dist/tether-macos      (darwin/arm64, Apple Silicon)
 
 # Intel Mac:
-GOOS=darwin GOARCH=amd64 go build -o dist/myterm-macos-intel ./cmd/myterm
+GOOS=darwin GOARCH=amd64 go build -o dist/tether-macos-intel ./cmd/tether
 ```
 
 All four targets (windows/amd64, linux/amd64, darwin/arm64, darwin/amd64) build
@@ -176,7 +176,7 @@ from this source as-is.
 When you use `--tunnel`, your terminal is reachable from the public internet, so:
 
 - **The token is the only thing protecting it.** Set a long, stable owner token
-  (`MYTERM_OWNER_TOKEN`) before going public — the random URL is not a credential
+  (`tether_OWNER_TOKEN`) before going public — the random URL is not a credential
   (it appears in logs).
 - **Don't enable `--allow-spectators` on a public tunnel** unless you mean to let
   others watch; share only the spectator token, never the owner token.
@@ -186,7 +186,7 @@ When you use `--tunnel`, your terminal is reachable from the public internet, so
 - Auth rides a `SameSite=Strict`, `HttpOnly` cookie; `Secure` is set
   automatically over the HTTPS tunnel (via `X-Forwarded-Proto`), which blocks
   cross-site WebSocket hijacking.
-- Quit with Ctrl+C — myterm kills the shell and the tunnel before exiting.
+- Quit with Ctrl+C — tether kills the shell and the tunnel before exiting.
 
 ## Notes & limits
 
@@ -207,7 +207,7 @@ When you use `--tunnel`, your terminal is reachable from the public internet, so
 
 ```
 my-term/
-├── cmd/myterm/main.go        flags, tunnel wiring, share-dir setup, shutdown
+├── cmd/tether/main.go        flags, tunnel wiring, share-dir setup, shutdown
 ├── pkg/
 │   ├── auth/auth.go          tokens, roles, cookie/role resolution
 │   ├── files/files.go        sandboxed share dir: list/open/save/delete + guards
